@@ -1,0 +1,758 @@
+<title>Hill Bottom Site Audit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;600;700&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --bg: #EFEDE6;
+    --bg-raised: #F8F6F0;
+    --bg-inset: #E4E1D6;
+    --text: #1B211F;
+    --text-muted: #52584f;
+    --text-faint: #7c8177;
+    --border: #d7d3c5;
+    --border-strong: #b9b4a2;
+    --accent: #3f5f45;
+    --accent-ink: #f4f7f0;
+    --critical: #a8341f;
+    --critical-bg: #f4e2dc;
+    --warning: #92620f;
+    --warning-bg: #f2e6cd;
+    --good: #3f6b46;
+    --good-bg: #e2ecdf;
+    --info: #3a5570;
+    --info-bg: #e1e7ee;
+    --mono-bg: #1b211f;
+    --mono-text: #e9e6da;
+    --mono-accent: #9fd39e;
+    --mono-border: #3a4238;
+    --shadow: 0 1px 0 rgba(27,33,31,0.06);
+  }
+
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg: #14201b;
+      --bg-raised: #1a2620;
+      --bg-inset: #101a15;
+      --text: #eae8de;
+      --text-muted: #a7b0a2;
+      --text-faint: #7c8b7d;
+      --border: #2b352d;
+      --border-strong: #3d4a3e;
+      --accent: #8bb98c;
+      --accent-ink: #12190f;
+      --critical: #e28a72;
+      --critical-bg: #3a2420;
+      --warning: #e0b968;
+      --warning-bg: #3a2f18;
+      --good: #8bb98c;
+      --good-bg: #223226;
+      --info: #90b0d6;
+      --info-bg: #1f2c3a;
+      --mono-bg: #0e1512;
+      --mono-text: #dfe6d8;
+      --mono-accent: #9fd39e;
+      --mono-border: #2b352d;
+      --shadow: 0 1px 0 rgba(0,0,0,0.3);
+    }
+  }
+
+  :root[data-theme="dark"]{
+    --bg: #14201b;
+    --bg-raised: #1a2620;
+    --bg-inset: #101a15;
+    --text: #eae8de;
+    --text-muted: #a7b0a2;
+    --text-faint: #7c8b7d;
+    --border: #2b352d;
+    --border-strong: #3d4a3e;
+    --accent: #8bb98c;
+    --accent-ink: #12190f;
+    --critical: #e28a72;
+    --critical-bg: #3a2420;
+    --warning: #e0b968;
+    --warning-bg: #3a2f18;
+    --good: #8bb98c;
+    --good-bg: #223226;
+    --info: #90b0d6;
+    --info-bg: #1f2c3a;
+    --mono-bg: #0e1512;
+    --mono-text: #dfe6d8;
+    --mono-accent: #9fd39e;
+    --mono-border: #2b352d;
+    --shadow: 0 1px 0 rgba(0,0,0,0.3);
+  }
+
+  *{ box-sizing: border-box; }
+  html{ scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce){ html{ scroll-behavior: auto; } }
+
+  body{
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Public Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+  }
+
+  h1, h2, h3, h4{
+    font-family: "Zilla Slab", Georgia, "Times New Roman", serif;
+    font-weight: 700;
+    line-height: 1.15;
+    text-wrap: balance;
+    margin: 0;
+    color: var(--text);
+  }
+
+  .mono{ font-family: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, monospace; }
+
+  a{ color: var(--accent); }
+  a:focus-visible, button:focus-visible, .navlink:focus-visible{
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.7rem 1.5rem;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-mark{
+    font-family: "Zilla Slab", serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+  .topbar-mark span{ color: var(--accent); }
+  .topnav{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.15rem;
+    overflow-x: auto;
+  }
+  .navlink{
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    text-decoration: none;
+    padding: 0.35rem 0.6rem;
+    border-radius: 2px;
+    white-space: nowrap;
+    border: 1px solid transparent;
+  }
+  .navlink:hover{ color: var(--text); }
+  .navlink.active{
+    color: var(--accent);
+    border-color: var(--border);
+    background: var(--bg-raised);
+  }
+
+  .wrap{
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+  }
+
+  /* ---------- masthead ---------- */
+  .masthead{
+    padding: 3.2rem 0 2.4rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .eyebrow{
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 0 0 0.9rem;
+  }
+  .masthead h1{
+    font-size: clamp(2.1rem, 4.4vw, 3rem);
+    margin-bottom: 0.6rem;
+  }
+  .masthead .sub{
+    color: var(--text-muted);
+    font-size: 1.05rem;
+    max-width: 62ch;
+  }
+  .meta-row{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.6rem;
+    margin-top: 1.6rem;
+    font-size: 0.82rem;
+    color: var(--text-faint);
+  }
+  .meta-row b{ color: var(--text-muted); font-weight: 600; }
+
+  /* status chips */
+  .chips{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1.8rem;
+  }
+  .chip{
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.78rem;
+    padding: 0.4rem 0.7rem;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-raised);
+  }
+  .chip .dot{ width: 7px; height: 7px; flex: none; }
+  .chip.crit .dot{ background: var(--critical); }
+  .chip.warn .dot{ background: var(--warning); }
+  .chip.good .dot{ background: var(--good); }
+  .chip.info .dot{ background: var(--info); }
+
+  /* ---------- generic section rhythm ---------- */
+  section{ padding: 3.6rem 0; border-bottom: 1px solid var(--border); }
+  section:last-of-type{ border-bottom: none; }
+
+  .sheet-label{
+    display: flex;
+    align-items: baseline;
+    gap: 0.8rem;
+    margin-bottom: 1.6rem;
+  }
+  .sheet-num{
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 0.85rem;
+    color: var(--accent);
+    border: 1px solid var(--border-strong);
+    padding: 0.15rem 0.5rem;
+  }
+  .sheet-label h2{ font-size: clamp(1.4rem, 2.6vw, 1.85rem); }
+
+  .lede{
+    color: var(--text-muted);
+    max-width: 68ch;
+    margin-bottom: 1.8rem;
+    font-size: 1rem;
+  }
+
+  h3.subhead{
+    font-family: "Public Sans", sans-serif;
+    font-weight: 700;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--text-faint);
+    margin: 2.2rem 0 0.9rem;
+  }
+
+  p{ margin: 0 0 1rem; max-width: 70ch; }
+  ul, ol{ margin: 0 0 1rem; padding-left: 1.3rem; max-width: 68ch; }
+  li{ margin-bottom: 0.4rem; }
+  strong{ color: var(--text); font-weight: 600; }
+
+  /* ---------- finding card ---------- */
+  .finding{
+    display: flex;
+    border: 1px solid var(--border);
+    background: var(--bg-raised);
+    margin-bottom: 1.1rem;
+  }
+  .finding-tab{
+    flex: none;
+    width: 6px;
+  }
+  .finding-tab.crit{ background: var(--critical); }
+  .finding-tab.warn{ background: var(--warning); }
+  .finding-tab.good{ background: var(--good); }
+  .finding-tab.info{ background: var(--info); }
+  .finding-body{ padding: 1.3rem 1.5rem; flex: 1; min-width: 0; }
+  .finding-head{
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+    margin-bottom: 0.5rem;
+  }
+  .sev{
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 0.15rem 0.45rem;
+    font-weight: 500;
+  }
+  .sev.crit{ background: var(--critical-bg); color: var(--critical); }
+  .sev.warn{ background: var(--warning-bg); color: var(--warning); }
+  .sev.good{ background: var(--good-bg); color: var(--good); }
+  .sev.info{ background: var(--info-bg); color: var(--info); }
+  .finding-head h4{ font-size: 1.08rem; font-family: "Public Sans", sans-serif; font-weight: 700; }
+  .finding-body p:last-child{ margin-bottom: 0; }
+
+  .evidence{
+    background: var(--mono-bg);
+    color: var(--mono-text);
+    border: 1px solid var(--mono-border);
+    padding: 0.9rem 1rem;
+    font-size: 0.8rem;
+    line-height: 1.65;
+    overflow-x: auto;
+    margin: 0.9rem 0;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .evidence .k{ color: var(--mono-accent); }
+  .evidence-label{
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-faint);
+    margin-bottom: 0.3rem;
+  }
+  .caution{
+    font-size: 0.85rem;
+    color: var(--critical);
+    border-left: 2px solid var(--critical);
+    padding-left: 0.7rem;
+    margin: 0.9rem 0 0;
+  }
+
+  /* ---------- tables ---------- */
+  .tbl-wrap{ overflow-x: auto; border: 1px solid var(--border); margin: 0.4rem 0 1.6rem; }
+  table{ width: 100%; border-collapse: collapse; font-size: 0.88rem; min-width: 560px; }
+  th, td{ text-align: left; padding: 0.65rem 0.9rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+  thead th{
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-faint);
+    background: var(--bg-inset);
+    font-weight: 500;
+  }
+  tbody tr:last-child td{ border-bottom: none; }
+  tbody tr:hover{ background: var(--bg-raised); }
+  td.status-yes{ color: var(--good); }
+  td.status-no{ color: var(--critical); }
+  .tag{
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 0.72rem;
+    padding: 0.1rem 0.4rem;
+    border: 1px solid var(--border-strong);
+    white-space: nowrap;
+  }
+
+  /* ---------- numbered idea list ---------- */
+  .idea-list{ list-style: none; padding: 0; margin: 0; display: grid; gap: 0.9rem; }
+  .idea{
+    display: grid;
+    grid-template-columns: 2.2rem 1fr;
+    gap: 0.9rem;
+    padding-bottom: 0.9rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .idea:last-child{ border-bottom: none; padding-bottom: 0; }
+  .idea-n{
+    font-family: "IBM Plex Mono", monospace;
+    color: var(--text-faint);
+    font-size: 0.8rem;
+    padding-top: 0.15rem;
+  }
+  .idea h5{ margin: 0 0 0.25rem; font-size: 0.98rem; font-weight: 700; font-family: "Public Sans", sans-serif; }
+  .idea p{ margin: 0; color: var(--text-muted); font-size: 0.92rem; }
+
+  /* ---------- roadmap ---------- */
+  .phases{ display: grid; gap: 0; border: 1px solid var(--border); }
+  .phase{
+    display: grid;
+    grid-template-columns: 9rem 1fr 8rem;
+    gap: 1rem;
+    padding: 1rem 1.2rem;
+    border-bottom: 1px solid var(--border);
+    align-items: baseline;
+  }
+  .phase:last-child{ border-bottom: none; }
+  .phase-name{ font-weight: 700; font-family: "Zilla Slab", serif; font-size: 1rem; }
+  .phase-when{ font-family: "IBM Plex Mono", monospace; font-size: 0.78rem; color: var(--accent); text-align: right; white-space: nowrap; }
+  .phase-desc{ color: var(--text-muted); font-size: 0.9rem; }
+  @media (max-width: 640px){
+    .phase{ grid-template-columns: 1fr; }
+    .phase-when{ text-align: left; }
+  }
+
+  /* ---------- appendix ---------- */
+  .appendix-block{ margin-bottom: 1.4rem; }
+  .appendix-title{
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-bottom: 0.4rem;
+  }
+
+  footer{
+    padding: 2.6rem 0 4rem;
+    color: var(--text-faint);
+    font-size: 0.82rem;
+  }
+  footer p{ max-width: 70ch; }
+
+  ::selection{ background: var(--accent); color: var(--accent-ink); }
+</style>
+
+<div class="topbar">
+  <div class="topbar-mark">HILL BOTTOM <span>/</span> SITE AUDIT</div>
+  <nav class="topnav" id="topnav">
+    <a class="navlink" href="#overview">Overview</a>
+    <a class="navlink" href="#security">Security &amp; Server</a>
+    <a class="navlink" href="#fixes">Fixes</a>
+    <a class="navlink" href="#projects">Projects</a>
+    <a class="navlink" href="#modernize">Modernize</a>
+    <a class="navlink" href="#maintenance">Maintenance</a>
+    <a class="navlink" href="#beyond">Beyond the Brief</a>
+    <a class="navlink" href="#roadmap">Roadmap</a>
+    <a class="navlink" href="#appendix">Evidence Log</a>
+  </nav>
+</div>
+
+<div class="wrap">
+
+  <header class="masthead" id="overview">
+    <p class="eyebrow">Site audit &amp; development proposal</p>
+    <h1>hillbottomproperties.com</h1>
+    <p class="sub">A technical and content review prepared for Hill Bottom Properties, covering the three items raised by IT, the client's own priorities, and a longer list of gaps worth fixing while the site is being rebuilt.</p>
+    <div class="meta-row">
+      <span><b>Audit date</b> 27 Aug 2026</span>
+      <span><b>Prepared by</b> [your studio name]</span>
+      <span><b>Method</b> external, non-invasive — no login or destructive testing performed</span>
+    </div>
+    <div class="chips">
+      <span class="chip crit"><span class="dot"></span>Security — active compromise found</span>
+      <span class="chip info"><span class="dot"></span>Server — England, UK, not Indonesia</span>
+      <span class="chip warn"><span class="dot"></span>Performance — 1.9s time-to-first-byte</span>
+      <span class="chip good"><span class="dot"></span>Content — 50+ blog posts already exist, unorganized</span>
+    </div>
+  </header>
+
+  <section aria-labelledby="ex-summary">
+    <div class="sheet-label"><span class="sheet-num">00</span><h2 id="ex-summary">Executive summary</h2></div>
+    <p>Two things came out of this review that matter more than anything on the original list. First: the site is <strong>currently compromised</strong>. The Virtual Tour page — the one your team asked us to "check out" — has been overwritten with Indonesian-language online gambling spam, and the login page silently redirects every visitor to a domain used in known credential-theft campaigns. This is very likely also the source of the "server is in Indonesia" impression: the content on that hijacked page is Indonesian, but the server itself is in Fareham, England. Both are separate, fixable facts, detailed in Section 01.</p>
+    <p>Second: none of this took specialized tools to find. It took under an hour of publicly visible inspection — headers, DNS, and the pages themselves. That, on its own, is a reason to treat the current hosting setup as something to move away from rather than patch in place.</p>
+    <p>Beyond the incident, the site has real bones — 50-plus genuinely useful blog posts, two live project pages, working (if under-styled) infrastructure — but it undersells an active developer with real projects underway. Sections 02–06 cover the client's five original points in order, plus a longer list of enhancements worth doing at the same time, since a rebuild is the right moment to fix more than what made the original list.</p>
+  </section>
+
+  <!-- ===================== SECURITY ===================== -->
+  <section id="security" aria-labelledby="sec-h">
+    <div class="sheet-label"><span class="sheet-num">01</span><h2 id="sec-h">Security &amp; server assessment</h2></div>
+    <p class="lede">Covers the client's item 1, the Virtual Tour check, and the "is the server in Indonesia" question — in that order, because the answer to the third depends on the first two.</p>
+
+    <h3 class="subhead">Active compromise — found live, today</h3>
+
+    <div class="finding">
+      <div class="finding-tab crit"></div>
+      <div class="finding-body">
+        <div class="finding-head"><span class="sev crit">Critical</span><h4>The Virtual Tour page is serving gambling spam, not a tour</h4></div>
+        <p>The site's own "Virtual Tour" menu link leads to a page that has been overwritten by an SEO spam injection — a common WordPress compromise pattern where attackers plant pages on a hacked site to borrow its existing Google trust. There is currently no working virtual tour at all.</p>
+        <div class="evidence-label">Evidence — fetched 27 Aug 2026</div>
+        <div class="evidence mono">GET <span class="k">https://hillbottomproperties.com/index.php/virtual-tour/</span>
+→ HTTP/1.1 200 OK
+&lt;title&gt;APIDEWA - Lapak VIP Ekosistem Permainan Berkecepatan Tinggi Bebas Hambatan 2026&lt;/title&gt;
+
+Page text repeatedly references: APIDEWA, SLOT, GACOR, Deposit, Withdraw
+— an Indonesian online-gambling ("judi slot") SEO spam page.</div>
+        <p><strong>This is almost certainly where "the server is in Indonesia" comes from.</strong> What's being seen is Indonesian-language spam <em>content</em> on one hijacked page — the server itself is physically in the UK (see below). Two separate facts, easy to conflate when you land on that page.</p>
+      </div>
+    </div>
+
+    <div class="finding">
+      <div class="finding-tab crit"></div>
+      <div class="finding-body">
+        <div class="finding-head"><span class="sev crit">Critical</span><h4>The login page silently redirects to a credential-theft-pattern domain</h4></div>
+        <p>Every request to the WordPress login page is being redirected — server-side, reproducible, independent of browser or device — to an external domain that is not Google reCAPTCHA despite the name, and matches a well-documented pattern used to trick visitors into infecting their own machines (sometimes called "ClickFix": a fake human-verification page that asks the visitor to paste a command into Windows Run).</p>
+        <div class="evidence-label">Evidence — fetched 27 Aug 2026</div>
+        <div class="evidence mono">GET <span class="k">https://hillbottomproperties.com/wp-login.php</span>
+→ HTTP/1.1 307 Temporary Redirect
+Location: <span class="k">https://recaptcha.cloud/?template=cpg&amp;server=91.204.209.24&amp;host=hillbottomproperties.com&amp;url=/wp-login.php</span>
+
+recaptcha.cloud resolves to Hetzner (Germany) IP addresses,
+unrelated to Google or to your host.</div>
+        <p class="caution">Do not open that link or follow any on-page instructions. It's included here only as evidence for your host/IT to act on.</p>
+      </div>
+    </div>
+
+    <div class="finding">
+      <div class="finding-tab info"></div>
+      <div class="finding-body">
+        <div class="finding-head"><span class="sev info">Context</span><h4>Why this went unnoticed</h4></div>
+        <p>Both injections are <em>conditional</em> — they only fire on specific URLs (the login page, the virtual-tour slug), while the homepage, About, Projects, and Blog all load completely normally. That's exactly the kind of hack that survives casual browsing and a quick look by IT, because nobody's reason to visit <span class="mono">/wp-login.php</span> or click through to a placeholder tour page during a routine check.</p>
+      </div>
+    </div>
+
+    <h3 class="subhead">Immediate actions — before anything else on this list</h3>
+    <ol>
+      <li>Put the site in maintenance mode or behind an IP allowlist while cleanup happens, so it stops serving spam and malware-adjacent redirects to visitors and to Google.</li>
+      <li>Get a full malware scan and file-integrity check from the host, or engage a WordPress incident-response specialist (Sucuri and Wordfence both offer this as a paid service).</li>
+      <li>Rotate every credential with access: WordPress admin accounts, cPanel/hosting, FTP/SFTP, database, and anything saved in a browser on a machine used to manage the site.</li>
+      <li>Update WordPress core, the Kadence theme, and every plugin (Elementor, ElementsKit, Element Pack Lite, Royal Elementor Addons, All in One SEO, MonsterInsights) — outdated page-builder add-ons are the most common entry point for this exact style of attack.</li>
+      <li>Check for unfamiliar admin users, scheduled tasks, and any <span class="mono">.php</span> files inside <span class="mono">wp-content/uploads</span> — a classic backdoor location.</li>
+      <li>Once clean, submit the site through Google Search Console's security review and request re-indexing — a domain serving gambling spam risks a manual Google penalty that outlasts the hack itself if left unaddressed.</li>
+      <li>Put a firewall in front of the site (Cloudflare or Sucuri both work, and have effective free tiers) as a stopgap while the fuller rebuild in Section 04 is underway.</li>
+    </ol>
+
+    <h3 class="subhead">Missing security headers</h3>
+    <p>None of the following were present on any page checked. These are cheap to add and are the standard first line of defense against exactly the kind of injected redirect found above.</p>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Header</th><th>Status</th><th>Why it matters</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">Content-Security-Policy</td><td class="status-no">Missing</td><td>The strongest available defense against injected or redirect-triggering scripts.</td></tr>
+          <tr><td class="mono">Strict-Transport-Security</td><td class="status-no">Missing</td><td>Without it, visitors can be silently downgraded to plain HTTP on untrusted networks.</td></tr>
+          <tr><td class="mono">X-Frame-Options</td><td class="status-no">Missing</td><td>Site can be embedded in an invisible iframe on another site (clickjacking).</td></tr>
+          <tr><td class="mono">X-Content-Type-Options</td><td class="status-no">Missing</td><td>Stops browsers being tricked into executing a file as something it isn't.</td></tr>
+          <tr><td class="mono">Referrer-Policy</td><td class="status-no">Missing</td><td>Full URLs leak to every external link's destination by default.</td></tr>
+          <tr><td class="mono">Permissions-Policy</td><td class="status-no">Missing</td><td>No limit on camera/mic/location requests from any injected script.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="subhead">Server &amp; hosting — where it actually is, and whether to move it</h3>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Check</th><th>Result</th></tr></thead>
+        <tbody>
+          <tr><td>Server location</td><td><strong>Fareham / Portsmouth, England, UK</strong> — confirmed via two independent IP-geolocation lookups and reverse DNS (<span class="mono">godfather.hostns.io</span>). Not Indonesia.</td></tr>
+          <tr><td>Host</td><td>Enix Ltd (AS52148) — shared cPanel hosting. The SSL certificate itself is the tell: it's a shared AutoSSL certificate covering <span class="mono">cpanel.</span>, <span class="mono">webmail.</span> and <span class="mono">webdisk.</span> subdomains rather than one issued specifically for your domain — a budget shared-hosting fingerprint, not an isolated environment.</td></tr>
+          <tr><td>Response time</td><td>1.9s time-to-first-byte on a clean request. A healthy WordPress site should be well under 1s. Consistent with shared-server contention, likely worsened by attacker code executing on requests to the compromised paths.</td></tr>
+          <tr><td>DNS</td><td>Delegated to <span class="mono">ns1/ns2.hahucloud.com</span>. Confirm Hill Bottom Properties — not a former contractor — holds registrar-level access before any migration.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>On replacing vs. moving continents: given the confirmed compromise, this is the right moment to migrate rather than clean in place — a hacked shared-hosting account shouldn't simply be trusted again. But the continent matters less than two other things: <strong>(1)</strong> a reputable managed-WordPress host with built-in malware scanning and daily backups, and <strong>(2)</strong> a CDN in front of it (Cloudflare's free tier is the standard choice) — a CDN serves cached pages from edge locations near Addis Ababa, the diaspora markets, and everywhere else at once, which does more for load time globally than relocating one origin server from the UK to elsewhere in Europe. If you'd still like the origin itself closer to your primary audience, a managed host with an EU or US-East option paired with the CDN is reasonable — the useful move is out of unmanaged shared hosting, not specifically off the UK.</p>
+
+    <h3 class="subhead">Email authentication</h3>
+    <p>SPF exists but ends in a soft-fail (<span class="mono">~all</span>) with a duplicated include, and there is no DMARC record at all — <span class="mono">_dmarc.hillbottomproperties.com</span> doesn't resolve. In practice, it's easier than it should be for someone to send an email that convincingly looks like it's from <span class="mono">info@hillbottomproperties.com</span> — worth fixing given that real-estate clients wire deposits and are a natural phishing target. Publish a DMARC record starting at <span class="mono">p=none</span> for monitoring, then move to <span class="mono">quarantine</span>/<span class="mono">reject</span> once legitimate senders are confirmed, and tighten SPF to <span class="mono">-all</span>.</p>
+  </section>
+
+  <!-- ===================== FIXES ===================== -->
+  <section id="fixes" aria-labelledby="fixes-h">
+    <div class="sheet-label"><span class="sheet-num">02</span><h2 id="fixes-h">Fix existing issues</h2></div>
+    <p class="lede">The client's item 2 — the fixed menu and the blog — plus the placeholder content sitting live on the homepage right now.</p>
+
+    <div class="finding">
+      <div class="finding-tab warn"></div>
+      <div class="finding-body">
+        <div class="finding-head"><span class="sev warn">Confirmed</span><h4>Navigation isn't sticky/fixed</h4></div>
+        <p>Confirmed missing — the menu scrolls away with the page instead of staying pinned. The Kadence theme this site already runs on supports a sticky header natively, so this is most likely a disabled setting or a conflict from one of the three overlapping page-builder add-ons (Section 04). It's a same-day fix, not a rebuild item.</p>
+        <p style="color:var(--text-faint); font-size:0.85rem;">This report's own top bar is what a working sticky nav looks and behaves like.</p>
+      </div>
+    </div>
+
+    <div class="finding">
+      <div class="finding-tab warn"></div>
+      <div class="finding-body">
+        <div class="finding-head"><span class="sev warn">Partly true</span><h4>The blog isn't missing — it's invisible</h4></div>
+        <p>There are already <strong>50+ blog posts</strong>, and they're genuinely relevant — "How to Buy Real Estate in Ethiopia," "Diaspora Guide to Investing," "Kazanchis vs. Ayat" — a real content asset already sitting on the site. The problem: every single post is filed under a single "Uncategorized" category. There's no topic taxonomy (Market Insights / Diaspora Guides / Project Updates), so nothing is browsable or filterable, which reads as "no blog" to anyone scanning the menu rather than digging through pagination.</p>
+      </div>
+    </div>
+
+    <div class="finding">
+      <div class="finding-tab warn"></div>
+      <div class="finding-body">
+        <div class="finding-head"><span class="sev warn">Confirmed</span><h4>Placeholder content shipped live</h4></div>
+        <ul>
+          <li>A literal <span class="mono">"This is a title"</span> placeholder string live in the footer.</li>
+          <li>Homepage stat counters (units finished, satisfied customers, locations, years of experience) all present but unpopulated.</li>
+          <li>A "What Our Residents Say" testimonials section with no testimonials in it.</li>
+          <li>The Virtual Tour menu link resolves to <span class="mono">/index.php/virtual-tour/</span> instead of a clean URL — a permalink/build issue, and coincidentally the exact page that's compromised (Section 01).</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== PROJECTS ===================== -->
+  <section id="projects" aria-labelledby="proj-h">
+    <div class="sheet-label"><span class="sheet-num">03</span><h2 id="proj-h">Showcasing projects properly</h2></div>
+    <p class="lede">The client's item 3: content and structure to show completed, ongoing, and upcoming work.</p>
+
+    <h3 class="subhead">What's actually there today</h3>
+    <ul>
+      <li>The homepage promotes four "signature developments" — Hill Bottom Village, Urban-Kaza Apartments, The Switch Addis Ababa, and Recreation Hub Project — but only <strong>two</strong> have an actual project page. The other two lead nowhere specific.</li>
+      <li>Nothing anywhere distinguishes completed, ongoing, and upcoming — which was the explicit ask, and is the single most-checked fact for a diaspora buyer evaluating a developer from abroad.</li>
+      <li>Photography lives in one generic <span class="mono">/gallery/</span> page rather than being attached to the project it belongs to.</li>
+    </ul>
+
+    <h3 class="subhead">Proposed structure</h3>
+    <ol class="idea-list">
+      <li class="idea"><span class="idea-n">01</span><div><h5>A real "Projects" content type</h5><p>Each development gets its own page: status badge (Completed / Under Construction / Upcoming), location pin, unit types and specs, and a price/payment-plan range.</p></div></li>
+      <li class="idea"><span class="idea-n">02</span><div><h5>A construction-progress timeline per project</h5><p>A lightweight, easy-to-update post type so site visitors — especially diaspora buyers who can't visit in person — can see real progress without a site visit.</p></div></li>
+      <li class="idea"><span class="idea-n">03</span><div><h5>Filterable overview page</h5><p>One "Projects" index filterable by status and location, replacing the generic gallery, linking through to each project's own page.</p></div></li>
+      <li class="idea"><span class="idea-n">04</span><div><h5>Photo and drone/video galleries per project</h5><p>Attached to the specific development, not pooled into one undifferentiated set of images.</p></div></li>
+    </ol>
+  </section>
+
+  <!-- ===================== MODERNIZE ===================== -->
+  <section id="modernize" aria-labelledby="mod-h">
+    <div class="sheet-label"><span class="sheet-num">04</span><h2 id="mod-h">Modernize &amp; rebuild</h2></div>
+    <p class="lede">The client's item 4, and the general sense that the current design isn't modern, simple, or expressive enough.</p>
+
+    <div class="finding">
+      <div class="finding-tab info"></div>
+      <div class="finding-body">
+        <div class="finding-head"><span class="sev info">Diagnosis</span><h4>Three overlapping page-builder kits, stacked</h4></div>
+        <p>The current build layers three separate Elementor add-on libraries — BDThemes Element Pack Lite, ElementsKit Lite, and Royal Elementor Addons — on top of the Kadence theme. Each ships its own CSS, JS, and icon set. That overlap is a common cause of both the generic "every other Elementor site" look and the page weight: the homepage alone is roughly 208KB of HTML and 84-plus separate asset requests before images are even counted, consistent with the 1.9s response time in Section 01.</p>
+      </div>
+    </div>
+
+    <p><strong>Recommendation:</strong> keep WordPress/Elementor as the foundation — your team can keep editing it — but rebuild on one deliberately chosen design system instead of three stacked add-on kits. That alone should cut load weight substantially and let an actual visual identity emerge instead of template defaults.</p>
+
+    <h3 class="subhead">Feature ideas worth building in</h3>
+    <ol class="idea-list">
+      <li class="idea"><span class="idea-n">01</span><div><h5>Bilingual Amharic / English toggle</h5><p>The core market is Addis Ababa with a diaspora audience abroad; the site is currently English-only.</p></div></li>
+      <li class="idea"><span class="idea-n">02</span><div><h5>A real virtual tour</h5><p>Matterport, Kuula, or 360° photo embeds — to replace what's currently a hijacked placeholder and was meant to be a signature feature.</p></div></li>
+      <li class="idea"><span class="idea-n">03</span><div><h5>WhatsApp / Telegram click-to-chat</h5><p>The channel diaspora and local buyers actually use far more than a contact form.</p></div></li>
+      <li class="idea"><span class="idea-n">04</span><div><h5>A payment-plan / ROI calculator</h5><p>For diaspora investors comparing developments like Kazanchis vs. Ayat side by side.</p></div></li>
+      <li class="idea"><span class="idea-n">05</span><div><h5>Downloadable brochures and spec sheets</h5><p>A PDF per development for buyers sharing details with family or financing partners.</p></div></li>
+      <li class="idea"><span class="idea-n">06</span><div><h5>Trust signals</h5><p>Business registration/license number, press mentions or awards, and an actual years-in-business figure — right now that exact counter sits blank, undercutting the "established business" positioning being asked for.</p></div></li>
+      <li class="idea"><span class="idea-n">07</span><div><h5>Structured data</h5><p>schema.org Organization and RealEstateListing markup so Google can show price, location, and images directly in search results.</p></div></li>
+      <li class="idea"><span class="idea-n">08</span><div><h5>Image optimization pass</h5><p>WebP/AVIF plus a lazy-loading audit — real-estate photography is usually the single biggest page-weight driver and deserves its own dedicated pass.</p></div></li>
+      <li class="idea"><span class="idea-n">09</span><div><h5>Accessibility pass</h5><p>Alt text, color contrast, and keyboard navigation — currently unverified and commonly overlooked on icon-heavy Elementor builds.</p></div></li>
+    </ol>
+  </section>
+
+  <!-- ===================== MAINTENANCE ===================== -->
+  <section id="maintenance" aria-labelledby="maint-h">
+    <div class="sheet-label"><span class="sheet-num">05</span><h2 id="maint-h">Ongoing maintenance &amp; support</h2></div>
+    <p class="lede">The client's item 5 — proposed as a standing retainer once the rebuild ships.</p>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Area</th><th>What's included</th><th>Cadence</th></tr></thead>
+        <tbody>
+          <tr><td>Backups</td><td>Automated, stored off-server, with restores actually tested — not just confirmed to exist</td><td>Daily</td></tr>
+          <tr><td>Core / plugin / theme updates</td><td>Applied to a staging copy first, then production; security patches applied immediately</td><td>Weekly check</td></tr>
+          <tr><td>Malware &amp; uptime monitoring</td><td>Automated scanning and alerting</td><td>Continuous</td></tr>
+          <tr><td>Security hardening</td><td>Headers, firewall rules, login protection, credential rotation policy</td><td>Reviewed quarterly</td></tr>
+          <tr><td>Performance checks</td><td>Response time, Core Web Vitals, image weight</td><td>Monthly</td></tr>
+          <tr><td>Content support</td><td>New project listings, blog publishing, image swaps</td><td>Retainer hours, as needed</td></tr>
+          <tr><td>Incident response</td><td>Defined response window if the site goes down or is compromised again</td><td>SLA to be agreed</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ===================== BEYOND ===================== -->
+  <section id="beyond" aria-labelledby="beyond-h">
+    <div class="sheet-label"><span class="sheet-num">06</span><h2 id="beyond-h">Beyond the brief</h2></div>
+    <p class="lede">Worth doing at the same time as the rebuild, even though none of it was on the original list.</p>
+    <ol class="idea-list">
+      <li class="idea"><span class="idea-n">01</span><div><h5>Post-cleanup SEO recovery</h5><p>Search Console re-review request, checking for spam backlinks the injection may have generated, and monitoring rankings through recovery.</p></div></li>
+      <li class="idea"><span class="idea-n">02</span><div><h5>Analytics/conversion audit</h5><p>Google Analytics for WordPress (MonsterInsights) is already installed — worth confirming it's tracking actual conversions (form submissions, WhatsApp clicks), not just pageviews.</p></div></li>
+      <li class="idea"><span class="idea-n">03</span><div><h5>Local SEO</h5><p>Google Business Profile for both the Kazanchis and Ayat Roundabout locations — worth confirming either is claimed and optimized.</p></div></li>
+      <li class="idea"><span class="idea-n">04</span><div><h5>Legal/compliance basics</h5><p>A privacy policy and cookie notice — currently absent, and increasingly expected once diaspora (EU/US-based) visitors are part of the target audience.</p></div></li>
+      <li class="idea"><span class="idea-n">05</span><div><h5>Domain/DNS hygiene</h5><p>DNSSEC, plus the SPF/DMARC fix from Section 01.</p></div></li>
+      <li class="idea"><span class="idea-n">06</span><div><h5>Full broken-link and redirect audit</h5><p>Worth doing site-wide once the rebuild is underway, given the <span class="mono">/index.php/</span> permalink issue already found.</p></div></li>
+    </ol>
+  </section>
+
+  <!-- ===================== ROADMAP ===================== -->
+  <section id="roadmap" aria-labelledby="road-h">
+    <div class="sheet-label"><span class="sheet-num">07</span><h2 id="road-h">Suggested sequencing</h2></div>
+    <p class="lede">Hours and cost to be scoped separately once priorities are confirmed — this is the order, not the invoice.</p>
+    <div class="phases">
+      <div class="phase"><span class="phase-name">Phase 1</span><span class="phase-desc">Emergency response: isolate, scan, clean, rotate credentials, patch, submit for Search Console review.</span><span class="phase-when">This week</span></div>
+      <div class="phase"><span class="phase-name">Phase 2</span><span class="phase-desc">Quick fixes: sticky menu, blog taxonomy, placeholder content, clean permalinks, security headers.</span><span class="phase-when">1–2 weeks</span></div>
+      <div class="phase"><span class="phase-name">Phase 3</span><span class="phase-desc">Rebuild: consolidated design system, projects structure, bilingual support, new features from Section 04.</span><span class="phase-when">4–8 weeks</span></div>
+      <div class="phase"><span class="phase-name">Phase 4</span><span class="phase-desc">Ongoing retainer: backups, updates, monitoring, support.</span><span class="phase-when">Continuous</span></div>
+    </div>
+  </section>
+
+  <!-- ===================== APPENDIX ===================== -->
+  <section id="appendix" aria-labelledby="app-h">
+    <div class="sheet-label"><span class="sheet-num">A</span><h2 id="app-h">Evidence log</h2></div>
+    <p class="lede">Raw output for your host or IT to verify independently. Everything below was gathered externally — no login was attempted at any point.</p>
+
+    <div class="appendix-block">
+      <div class="appendix-title">Server geolocation (two independent lookups)</div>
+      <div class="evidence mono">IP: 91.204.209.24
+Lookup 1 → country: United Kingdom (GB), region: England, city: Fareham, org: AS52148 Enix Ltd
+Lookup 2 → country: GB, city: Portsmouth, org: AS52148 Enix Ltd, hostname: godfather.hostns.io</div>
+    </div>
+
+    <div class="appendix-block">
+      <div class="appendix-title">TLS certificate</div>
+      <div class="evidence mono">subject: CN=webdisk.hillbottomproperties.com
+issuer: Let's Encrypt (CN=YR1)
+SAN: autoconfig., autodiscover., cpanel., cpcalendars., cpcontacts.,
+     hillbottomproperties.com, mail., webdisk., webmail., www.
+protocol: TLSv1.3 — cipher: TLS_AES_256_GCM_SHA384 — verify: ok</div>
+    </div>
+
+    <div class="appendix-block">
+      <div class="appendix-title">Response headers, homepage</div>
+      <div class="evidence mono">HTTP/1.1 200 OK
+Server: LiteSpeed
+X-Powered-By: PHP/8.1.34
+Content-Encoding: br
+Link: &lt;https://hillbottomproperties.com/wp-json/&gt;; rel="https://api.w.org/"</div>
+    </div>
+
+    <div class="appendix-block">
+      <div class="appendix-title">Timing, homepage (clean request)</div>
+      <div class="evidence mono">DNS: 0.005s   Connect: 0.125s   TLS: 0.269s
+TTFB: 1.899s   Total: 2.327s   Size: 208,317 bytes</div>
+    </div>
+
+    <div class="appendix-block">
+      <div class="appendix-title">DNS</div>
+      <div class="evidence mono">A      hillbottomproperties.com     → 91.204.209.24
+MX     hillbottomproperties.com     → 91-204-209-24.cprapid.com
+NS     hillbottomproperties.com     → ns1.hahucloud.com, ns2.hahucloud.com
+TXT    hillbottomproperties.com     → "v=spf1 +a +mx +ip4:91.204.209.24 include:spf.hostns.io include:spf.hostns.io ~all"
+TXT    _dmarc.hillbottomproperties.com → NXDOMAIN (no record)</div>
+    </div>
+
+    <div class="appendix-block">
+      <div class="appendix-title">Detected plugins &amp; theme (from page source)</div>
+      <div class="evidence mono">theme:    kadence
+plugins:  elementor, elementskit-lite, bdthemes-element-pack-lite,
+          royal-elementor-addons, google-analytics-for-wordpress
+sitemap generator: All in One SEO v5.0.1
+caching:  autoptimize (active — static assets cached 12mo)</div>
+    </div>
+  </section>
+
+  <footer>
+    <p><strong>Methodology.</strong> This review used only publicly accessible information: HTTP response headers, DNS records, sitemap and page content, and TLS certificate metadata. No login was attempted, nothing was modified, and no invasive or destructive testing was performed. The two active-compromise findings in Section 01 warrant a full malware and code-level sweep by the hosting provider or a WordPress security specialist — that level of access is beyond what an external review can or should attempt.</p>
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  var links = Array.prototype.slice.call(document.querySelectorAll('.navlink'));
+  var sections = links.map(function(l){ return document.querySelector(l.getAttribute('href')); }).filter(Boolean);
+  if (!('IntersectionObserver' in window) || !sections.length) return;
+  var byId = {};
+  links.forEach(function(l){ byId[l.getAttribute('href').slice(1)] = l; });
+  var observer = new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){
+      var link = byId[entry.target.id];
+      if (!link) return;
+      if (entry.isIntersecting) {
+        links.forEach(function(l){ l.classList.remove('active'); });
+        link.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-45% 0px -50% 0px', threshold: 0 });
+  sections.forEach(function(s){ observer.observe(s); });
+})();
+</script>
